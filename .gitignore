@@ -1,0 +1,12 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Allow environment variable template
+!.env.example
+
+# Generated performance test results
+results/
+
+# Log files
+*.log
