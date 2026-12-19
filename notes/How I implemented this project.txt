@@ -1,0 +1,30 @@
+#1 .env
+
+//////////////////////
+
+#2 .env.example -> Safe template documenting which variables are required
+Imagine another QA engineer clones our GitHub repository.
+They will not receive our private .env file.
+However, they will receive .env.example, which tells them what configuration variables the project expects.
+They can create their own .env file using:
+Copy-Item .env.example .env
+
+Why did we create config/env.js
+To centralize configuration access and validation so that multiple scripts can reuse it.
+
+////////////////////////////
+
+#3 config/env.js
+
+| Component        | Meaning                                                      |
+| ---------------- | ------------------------------------------------------------ |
+| `__ENV`          | Built-in k6 object containing supplied environment variables |
+| `__ENV.BASE_URL` | Retrieves the value associated with BASE_URL                 |
+| `const BASE_URL` | Stores the retrieved value in a constant                     |
+| `export`         | Makes the constant accessible to other JavaScript modules    |
+
+#4 Verify that k6 can access the environment variable(tests/product-search.js)
+
+
+/////////////////////////////
+
