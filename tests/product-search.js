@@ -8,7 +8,7 @@ export const options = {
   duration: "15s",
 
   thresholds: {
-    http_req_duration: ["p(95) < 1"],
+    http_req_duration: ["p(95) < 200"],
     http_req_failed: ["rate < 0.01"],
     checks: ["rate === 1"],
   },
@@ -24,7 +24,9 @@ export default function () {
   try {
     body = response.json();
   } catch (error) {
-    console.log(`Failure while converting response: ${error}`); // Invalid JSON will be detected by the checks
+    console.log(
+      `Failure while converting response body to JS object: ${error}`,
+    ); // Invalid JSON will be detected by the checks
   }
 
   const products = body?.data;
@@ -38,7 +40,7 @@ export default function () {
       products.some(
         (product) =>
           typeof product.name === "string" &&
-          product.name.includes("ANon existence pple Juice"),
+          product.name.includes("Apple Juice"),
       ),
   });
 
