@@ -1,7 +1,6 @@
-import http from "k6/http";
 import { check, sleep } from "k6";
 
-import { BASE_URL } from "../config/env.js";
+import { searchProducts } from "../src/api/products.js"; // This loads the module and makes the function accessible.
 
 export const options = {
   vus: 5,
@@ -15,30 +14,33 @@ export const options = {
 };
 
 export default function () {
-  const searchItem = "Apple";
-  const url = `${BASE_URL}/rest/products/search?q=${encodeURIComponent(searchItem)}`; // encodeURIComponent: Search terms may contain spaces or special characters. -> Apple%20Juice
-  const response = http.get(url);
+  const searchTerm = "Apple";
+
+  const productSearchResponse = searchProducts(searchTerm);
 
   let body = null;
 
   try {
-    body = response.json();
+    body = productSearchResponse.json();
   } catch (error) {
     console.log(
-      `Failure while converting response body to JS object: ${error}`,
+      `Failure while converting productSearchResponse body to JS object: ${error}`,
     ); // Invalid JSON will be detected by the checks
   }
 
   const products = body?.data;
 
-  check(response, {
+  check(productSearchResponse, {
     "status is 200": (r) => r.status === 200,
+
     "search results are not empty": () =>
       Array.isArray(products) && products.length > 0,
+
     "Apple juice is returned": () =>
       Array.isArray(products) &&
       products.some(
         (product) =>
+          product &&
           typeof product.name === "string" &&
           product.name.includes("Apple Juice"),
       ),

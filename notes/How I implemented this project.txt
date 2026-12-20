@@ -32,7 +32,8 @@ To centralize configuration access and validation so that multiple scripts can r
 
 ////////////////////////////////
 
-#6
+#6 Created src/api/products.js
+
 
 ///////////////////////////////////
 

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete k6 Execution Flow | Interactive Simulation</title>
+<style>
+:root{color-scheme:light;--bg:#f7f8fa;--panel:#fff;--text:#182230;--muted:#687484;--border:#dce2e9;--code:#f2f4f7;--blue:#1683d8;--blue-bg:#f1f8fe;--green:#16805e;--track:#e5e9ef;--shadow:0 2px 9px #18223008}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:940px;margin:30px auto;padding:0 18px 28px}h1{font-size:clamp(23px,4vw,31px);letter-spacing:-.035em;margin:0 0 5px;line-height:1.2}p{margin:0}.sub,.muted{color:var(--muted)}.sub{font-size:14px;margin-bottom:22px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);padding:20px}.progressrow,.nav,.steptitle,.phase-row{display:flex;align-items:center;gap:10px}.progressrow{justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px}.progress{height:6px;background:var(--track);border-radius:99px;overflow:hidden}.progress>div{height:100%;background:var(--blue);border-radius:99px;transition:width .18s}.phase-row{margin:15px 0 17px;gap:8px}.phase{flex:1;text-align:center;color:var(--muted);font-size:12px}.phase span{display:block;height:4px;border-radius:9px;background:var(--track);margin-bottom:5px}.phase.current{color:var(--text);font-weight:650}.phase.current span{background:var(--blue)}.phase.complete span{background:var(--green)}.nav{justify-content:space-between;margin:14px 0;flex-wrap:wrap}.nav-right{display:flex;gap:8px}.nav button{font:600 13px/1.3 inherit;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:22px;padding:9px 16px}.nav button.primary{background:var(--text);color:var(--panel);border-color:var(--text)}.nav button:disabled{opacity:.36;cursor:default}.nav button:focus-visible,.step:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.flow{max-height:650px;overflow:auto;scrollbar-width:thin;padding:3px 4px 3px 2px;scroll-behavior:smooth;overscroll-behavior:contain}.step{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:11px 13px;cursor:pointer;outline:none}.step.active{border-color:var(--blue);background:var(--blue-bg);box-shadow:0 0 0 1px #1683d81a}.step.done .steptitle{color:var(--muted)}.steptitle{align-items:flex-start;gap:9px;font-weight:650;font-size:14px}.steptitle .symbol{flex:0 0 17px;margin-top:2px;display:flex;align-items:center;justify-content:center;height:17px;font-size:15px;color:var(--muted)}.active .symbol{color:var(--blue)}.done .symbol{color:var(--green)}.file{font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}.arrow{text-align:center;color:var(--muted);height:28px;font-size:17px;line-height:28px}.arrow.done{color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;padding:10px 12px;background:var(--code);border-radius:6px;margin:10px 0 0;color:var(--text);tab-size:2}.description{font-size:13px;margin-top:10px}.pass{color:var(--green);margin-left:auto;font-size:14px}.vulanes{display:grid;gap:8px;margin-top:12px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}.lane{display:grid;grid-template-columns:42px repeat(3,minmax(0,1fr)) 14px;gap:5px;align-items:center;font-size:11px}.lane span{background:var(--blue-bg);border:1px solid #1683d840;padding:5px 2px;border-radius:4px;text-align:center}.lane.repeat span{background:#16805e10;border-color:#16805e35}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:var(--code);padding:10px;text-align:center;border-radius:7px;font-size:11px;color:var(--muted)}.metric strong{display:block;color:var(--green);font-size:24px;line-height:1.2}.foot{font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px}.note{font-size:13px;color:var(--muted);margin-top:14px}.note strong{color:var(--text)}@media(max-width:520px){main{margin:15px auto;padding:0 10px 15px}.panel{padding:12px}.flow{max-height:60vh}.step{padding:10px}.lane{font-size:9px;grid-template-columns:30px repeat(3,minmax(0,1fr)) 10px}pre{font-size:11.5px}.nav button{padding:8px 12px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11151b;--panel:#1a2028;--text:#ecf0f5;--muted:#a6afbc;--border:#39414e;--code:#242c36;--blue:#64b5f6;--blue-bg:#1c303f;--green:#6acaa6;--track:#333d48;--shadow:none}}
+@media(prefers-reduced-motion:reduce){.flow{scroll-behavior:auto}.progress>div{transition:none}}
+</style>
+</head>
+<body><main>
+<h1>Complete k6 execution flow</h1>
+<p class="sub">Interactive simulation — dotenv, initialization, API modules, VUs, checks and thresholds</p>
+<section class="panel" aria-label="Interactive execution simulation">
+<div class="progressrow"><span id="step-count" aria-live="polite"></span><strong id="percent"></strong></div>
+<div class="progress" role="progressbar" aria-label="Simulation progress" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="bar"></div></div>
+<div class="phase-row" id="phases"></div>
+<div class="nav"><button data-action="previous">‹ Previous</button><div class="nav-right"><button data-action="reset">Reset</button><button data-action="next" class="primary">Next ›</button></div></div>
+<div class="flow" id="flow" aria-label="Execution steps"></div>
+<div class="nav"><button data-action="previous">‹ Previous</button><div class="nav-right"><button data-action="reset">Reset</button><button data-action="next" class="primary">Next ›</button></div></div>
+<p class="foot">Click Next, Previous or any individual step to observe execution and data flow. No actual HTTP requests are sent by this simulation.</p>
+</section>
+<p class="note"><strong>Simulation assumptions:</strong> The API module is named <code>src/api/products.js</code> to match your import, and the test is named <code>tests/products-search.js</code>. Response data, 50 ms latency and the successful final results are illustrative, not measured. The workload assumes no command-line or environment overrides. The threshold syntax is preserved from your supplied script and observed output.</p>
+</main>
+<script>
+const steps = [
+{title:"Execute the terminal command",file:"Terminal",code:"npx dotenv run -- k6 run tests/products-search.js",desc:"npx launches dotenv, which prepares the environment before starting k6."},
+{title:"Read environment variables",file:".env",code:"BASE_URL=http://localhost:3000",desc:"Dotenv reads the .env file and supplies BASE_URL to the k6 process."},
+{title:"Start k6 and load the test module",file:"tests/products-search.js",code:'import { check, sleep } from "k6";\nimport { searchProducts } from "../src/api/products.js";',desc:"k6 discovers the imported modules and resolves their dependencies during initialization."},
+{title:"Resolve API module dependencies",file:"src/api/products.js",code:'import http from "k6/http";\nimport { BASE_URL } from "../../config/env.js";',desc:"The API module depends on the k6 HTTP module and our centralized configuration."},
+{title:"Access the environment variable",file:"config/env.js",code:'export const BASE_URL = __ENV.BASE_URL;\n\n// BASE_URL = "http://localhost:3000"',desc:"k6 exposes the environment variable supplied by dotenv through its built-in __ENV object."},
+{title:"Perform fail-fast validation",file:"config/env.js",code:'if (!BASE_URL) {\n  throw new Error("BASE_URL environment variable is required");\n}\n\n// !BASE_URL → false',desc:"BASE_URL exists, so no error is thrown. Initialization continues."},
+{title:"Make the API function accessible",file:"src/api/products.js",code:'export function searchProducts(searchTerm) {\n  const url = `${BASE_URL}/rest/products/search?q=${encodeURIComponent(searchTerm)}`;\n  return http.get(url);\n}',desc:"The function becomes available to the test module. Its body has not executed yet."},
+{title:"Read workload configuration and thresholds",file:"tests/products-search.js",code:'export const options = {\n  vus: 5,\n  duration: "15s",\n  thresholds: {\n    http_req_duration: ["p(95) < 200"],\n    http_req_failed: ["rate < 0.01"],\n    checks: ["rate === 1"],\n  },\n};',desc:"k6 configures five constant virtual users, a 15-second load duration and three performance acceptance criteria."},
+{title:"Initialize five virtual users",file:"k6 execution engine",code:"VU 1 → default()\nVU 2 → default()\nVU 3 → default()\nVU 4 → default()\nVU 5 → default()",desc:"Each VU has its own JavaScript runtime context. Init code is evaluated for each VU; during execution each independently runs the default function."},
+{title:"Execute the default function",file:"tests/products-search.js",code:'export default function () {\n  const searchTerm = "Apple";\n  // Continue execution...\n}',desc:"Each VU starts an iteration. We will follow VU 1 for the remaining steps."},
+{title:"Call the reusable API function",file:"tests/products-search.js",code:'const response = searchProducts(searchTerm);\n\n// searchProducts("Apple")',desc:"Execution enters searchProducts(), passing Apple as its argument."},
+{title:"Construct the request URL",file:"src/api/products.js",code:'const url = `${BASE_URL}/rest/products/search?q=${encodeURIComponent(searchTerm)}`;\n\n// Constructed URL:\nhttp://localhost:3000/rest/products/search?q=Apple',desc:"The base URL, API endpoint and encoded search term are combined."},
+{title:"Execute the HTTP request",file:"src/api/products.js",code:"return http.get(url);\n\nGET /rest/products/search?q=Apple",desc:"k6 sends an HTTP GET request to the Juice Shop application running inside Docker."},
+{title:"Application processes the request",file:"OWASP Juice Shop — Docker container",code:"Receive HTTP request\n        ↓\nProcess search term: Apple\n        ↓\nRetrieve matching products\n        ↓\nGenerate JSON response",desc:"The application processes the search operation and returns the matching products."},
+{title:"Receive and return the HTTP response",file:"src/api/products.js",code:'Status: 200 OK\nContent-Type: application/json\nResponse time: 50ms (simulated)\n\n{\n  "status": "success",\n  "data": [\n    {"id": 1, "name": "Apple Juice (1000ml)"},\n    {"id": 2, "name": "Apple Pomace"}\n  ]\n}',desc:"http.get() returns a k6 Response object, which searchProducts() returns to the calling test."},
+{title:"Calling test receives the response",file:"tests/products-search.js",code:"const response = searchProducts(searchTerm);\n\n// response.status = 200\n// response.body = JSON string",desc:"Execution returns to the default function. The response variable now contains the HTTP response."},
+{title:"Convert JSON into a JavaScript object",file:"tests/products-search.js",code:'let body = null;\n\ntry {\n  body = response.json();\n} catch (error) {\n  console.log(\n    `Failure while converting response body to JS object: ${error}`,\n  );\n}',desc:"The JSON response is parsed successfully. The catch block is skipped."},
+{title:"Extract the products array",file:"tests/products-search.js",code:'const products = body?.data;\n\n// products now contains:\n[\n  {"id": 1, "name": "Apple Juice (1000ml)"},\n  {"id": 2, "name": "Apple Pomace"}\n]',desc:"Optional chaining safely accesses the data property."},
+{title:"Execute check 1 — HTTP status",file:"tests/products-search.js",code:'"status is 200": (r) => r.status === 200\n\n200 === 200\n→ true',desc:"The first check passes.",pass:true},
+{title:"Execute check 2 — Non-empty results",file:"tests/products-search.js",code:'Array.isArray(products) && products.length > 0\n\nArray.isArray(products) → true\nproducts.length > 0    → true\n\ntrue && true → true',desc:"The second check passes.",pass:true},
+{title:"Execute check 3 — Business validation",file:"tests/products-search.js",code:'Array.isArray(products) &&\nproducts.some((product) =>\n  product &&\n  typeof product.name === "string" &&\n  product.name.includes("Apple Juice")\n);\n\nProduct 1: Apple Juice (1000ml)\nProduct exists       → true\nName is a string     → true\nContains Apple Juice → true\n\nsome() → true',desc:"some() finds a matching product and stops checking the remaining products. The third check passes.",pass:true},
+{title:"Execute think time",file:"tests/products-search.js",code:"sleep(1);\n\nVU 1 pauses for 1 second.",desc:"Only this virtual user pauses. Other VUs continue executing independently."},
+{title:"Complete one iteration",file:"k6 execution engine",code:"HTTP requests:     1\nIterations:        1\nChecks executed:   3\nChecks passed:     3\nChecks failed:     0\nHTTP failures:     0\n\nApprox. iteration duration:\n50ms + 1000ms = 1050ms",desc:"The default function completes. k6 records the completed iteration and associated metrics. These counts describe the single illustrated iteration."},
+{title:"Repeat the workload with all five VUs",file:"k6 execution engine",code:"VU 1 → Iteration 1 → Iteration 2 → ...\nVU 2 → Iteration 1 → Iteration 2 → ...\nVU 3 → Iteration 1 → Iteration 2 → ...\nVU 4 → Iteration 1 → Iteration 2 → ...\nVU 5 → Iteration 1 → Iteration 2 → ...",desc:"VUs repeatedly execute default() for the configured duration. In-progress iterations may finish during the graceful-stop period."},
+{title:"Aggregate performance metrics",file:"k6 metrics engine",code:"http_req_duration → Response times\nhttp_req_failed   → HTTP failure rate\nhttp_reqs         → Total requests and RPS\niterations        → Completed iterations\niteration_duration → Iteration times\nchecks            → Check success rate",desc:"k6 collects and aggregates metrics generated by all virtual users throughout the execution."},
+{title:"Evaluate performance thresholds",file:"k6 threshold engine",code:"http_req_duration:\n  p(95) = 50ms < 200ms   → PASS\n\nhttp_req_failed:\n  rate = 0 < 0.01       → PASS\n\nchecks:\n  rate = 1              → PASS",desc:"In this simulated successful workload, all responses take 50ms, no HTTP requests fail and every check passes.",pass:true},
+{title:"Generate final performance test report",file:"Terminal",code:"THRESHOLDS\n  ✓ http_req_duration\n  ✓ http_req_failed\n  ✓ checks\n\nHTTP\n  p(95): 50ms\n  HTTP failure rate: 0%\n\nCHECKS\n  Success rate: 100%\n\nEXECUTION\n  VUs: 5\n  Configured duration: 15s\n\nTest outcome: PASSED",desc:"k6 displays the aggregated metrics and the final threshold results.",pass:true}
+];
+const phases=[{name:"Initialization",start:0,end:8},{name:"VU execution",start:9,end:23},{name:"Results",start:24,end:26}];
+let current=0;
+const flow=document.getElementById('flow');
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function lanes(repeat){const box=el('div','vulanes');for(let v=1;v<=5;v++){const row=el('div','lane'+(repeat?' repeat':''));row.append(el('strong','',`VU ${v}`));for(let i=1;i<=3;i++)row.append(el('span','',`Iteration ${i}`));row.append(el('div','','…'));box.append(row);}return box;}
+function counters(){const grid=el('div','metrics');for(const [name,value] of [['Requests',1],['Iterations',1],['Passed checks',3]]){const metric=el('div','metric');metric.append(el('strong','',value),el('div','',name));grid.append(metric);}return grid;}
+function render(scroll=true){
+ const pct=Math.round((current+1)/steps.length*100);
+ document.getElementById('step-count').textContent=`Step ${current+1} of ${steps.length}`;
+ document.getElementById('percent').textContent=`${pct}%`;
+ document.getElementById('bar').style.width=`${pct}%`;
+ document.getElementById('progress').setAttribute('aria-valuenow',pct);
+ const phaseBox=document.getElementById('phases');phaseBox.replaceChildren();
+ for(const phase of phases){const p=el('div','phase'+(current>phase.end?' complete':current>=phase.start?' current':''));p.append(el('span'),document.createTextNode(phase.name));phaseBox.append(p);}
+ document.querySelectorAll('[data-action="previous"]').forEach(b=>b.disabled=current===0);
+ document.querySelectorAll('[data-action="next"]').forEach(b=>b.disabled=current===steps.length-1);
+ flow.replaceChildren();
+ steps.forEach((item,i)=>{
+  const state=i<current?'done':i===current?'active':'pending';
+  const step=el('div','step '+state);step.tabIndex=0;step.setAttribute('role','button');step.setAttribute('aria-expanded',String(i<=current));if(i===current)step.setAttribute('aria-current','step');
+  step.addEventListener('click',()=>setStep(i));step.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setStep(i);flow.querySelector('.active').focus({preventScroll:true});}});
+  const title=el('div','steptitle');const symbol=el('span','symbol',i<current?'✓':i===current?'▶':'●');symbol.setAttribute('aria-hidden','true');const label=el('div');label.append(el('div','',`${i+1}. ${item.title}`));if(i===current)label.append(el('div','file',item.file));title.append(symbol,label);if(i===current&&item.pass)title.append(el('span','pass','✓'));step.append(title);
+  if(i<=current)step.append(el('pre','',item.code));
+  if(i===current){step.append(el('p','description',item.desc));if(i===8||i===23)step.append(lanes(i===23));if(i===22)step.append(counters());}
+  flow.append(step);if(i<steps.length-1)flow.append(el('div','arrow'+(i<current?' done':''),'↓'));
+ });
+ if(scroll){const active=flow.querySelector('.active');const delta=active.getBoundingClientRect().top-flow.getBoundingClientRect().top-8;flow.scrollTop+=delta;}
+}
+function setStep(i){current=Math.max(0,Math.min(steps.length-1,i));render();}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;setStep(a==='reset'?0:a==='next'?current+1:current-1);}));
+render(false);
+</script>
+</body>
+</html>
