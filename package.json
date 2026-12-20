@@ -1,0 +1,26 @@
+{
+  "name": "performance-testing",
+  "version": "1.0.0",
+  "description": "Evaluate the performance, scalability, reliability and stability of an e-commerce application under different workload conditions.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikhilkumarnc/performance-testing.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Nikhilkumarnc/performance-testing/issues"
+  },
+  "homepage": "https://github.com/Nikhilkumarnc/performance-testing#readme",
+  "devDependencies": {
+    "dotenv": "^18.0.10"
+  }
+}

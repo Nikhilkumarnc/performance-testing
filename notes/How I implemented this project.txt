@@ -28,3 +28,12 @@ To centralize configuration access and validation so that multiple scripts can r
 
 /////////////////////////////
 
+#5 Implemented our first k6 test: Search product and checked iterations, response time, and requests/sec
+
+////////////////////////////////
+
+#6
+
+///////////////////////////////////
+
+
